@@ -1,18 +1,18 @@
 import logging
 import os
 import re
+import sqlite3
 import time
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from contextlib import closing
+from datetime import timedelta
 from functools import wraps
 
 import requests
 from dotenv import load_dotenv
 from flask import (Flask, Response, jsonify, redirect, render_template,
                    request, session, url_for)
-from pymongo import MongoClient
-from pymongo.errors import DuplicateKeyError, PyMongoError
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -41,10 +41,8 @@ app.config.update(
 TMDB_BASES = ["https://api.themoviedb.org/3", "https://api.tmdb.org/3"]
 TMDB_IMAGE_BASES = ["https://image.tmdb.org/t/p", "https://image.tmdb.org/t/p"]
 
-
 def _clean_secret(value):
     return (value or "").strip().strip("\"'").strip()
-
 
 # Accepts EITHER the long "API Read Access Token" (starts with eyJ)
 # OR the short v3 "API Key" (32 hex chars) - whichever you put in .env.
@@ -78,23 +76,29 @@ EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 IMG_SIZES = {"w92", "w154", "w185", "w200", "w342", "w500", "w780", "w1280", "original"}
 IMG_NAME_RE = re.compile(r"^[\w.-]+$")
 
-# ================= DATABASE (MongoDB Atlas) =================
-MONGO_URI = _clean_secret(os.getenv("MONGO_URI"))
-if not MONGO_URI:
-    raise RuntimeError("MONGO_URI is not set in environment variables")
-MONGO_DB_NAME = _clean_secret(os.getenv("MONGO_DB_NAME")) or "movie_app"
+# ================= DATABASE =================
+DB_PATH = os.getenv("DATABASE_PATH", "users.db")
 
-mongo = MongoClient(MONGO_URI, serverSelectionTimeoutMS=5000)
-db = mongo[MONGO_DB_NAME]
-users = db["users"]
 
-try:
-    users.create_index("email", unique=True)
-    log.info("Connected to MongoDB database '%s'.", MONGO_DB_NAME)
-except PyMongoError:
-    # The app still starts; signup/login will report a clear error until the DB is reachable.
-    log.exception("Could not connect to MongoDB. Check MONGO_URI and Atlas Network Access.")
+def get_db():
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
 
+
+def init_db():
+    with closing(get_db()) as conn, conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT NOT NULL,
+                email TEXT NOT NULL UNIQUE,
+                password TEXT NOT NULL
+            )
+        """)
+
+
+init_db()
 
 # ================= HELPERS =================
 def login_required(view):
@@ -232,18 +236,16 @@ def signup():
             return fail("Password must be at least 8 characters")
 
         try:
-            users.insert_one({
-                "username": username,
-                "email": email,
-                "password": generate_password_hash(password),
-                "created_at": datetime.now(timezone.utc),
-            })
+            with closing(get_db()) as conn, conn:
+                if conn.execute("SELECT 1 FROM users WHERE lower(email) = ?", (email,)).fetchone():
+                    raise sqlite3.IntegrityError("duplicate email")
+                conn.execute(
+                    "INSERT INTO users (username, email, password) VALUES (?, ?, ?)",
+                    (username, email, generate_password_hash(password)),
+                )
             return redirect(url_for("login", registered=1))
-        except DuplicateKeyError:
+        except sqlite3.IntegrityError:
             return fail("That email is already registered. Try logging in instead.")
-        except PyMongoError:
-            log.exception("Signup DB error")
-            return fail("Database not connected. Please try again later.")
 
     return render_template("signup.html", error=None, username="", email="")
 
@@ -270,8 +272,11 @@ def login():
         return jsonify(success=False, message="Too many attempts. Try again in 15 minutes."), 429
 
     try:
-        user = users.find_one({"email": email})
-    except PyMongoError:
+        with closing(get_db()) as conn:
+            user = conn.execute(
+                "SELECT id, username, password FROM users WHERE lower(email) = ?", (email,)
+            ).fetchone()
+    except sqlite3.Error:
         log.exception("Login DB error")
         return jsonify(success=False, message="Server error"), 500
 
@@ -283,7 +288,7 @@ def login():
     FAILED_LOGINS.pop(key, None)
     session.clear()
     session.permanent = True
-    session["user_id"] = str(user["_id"])      # MongoDB ids are ObjectIds, stored as text in the session
+    session["user_id"] = int(user["id"])
     session["username"] = user["username"]
     return jsonify(success=True)
 
