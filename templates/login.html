@@ -2,175 +2,67 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Login</title>
-
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      height: 100vh;
-      width: 100%;
-      background: url("{{ url_for('static', filename='images/logi.jpg') }}")
-        center / cover no-repeat fixed;
-      position: relative;
-      font-family: 'Poppins', sans-serif;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    body::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: rgba(0,0,0,0.55);
-    }
-
-    .login-container {
-      position: relative;
-      z-index: 1;
-      width: 350px;
-      padding: 40px;
-      border-radius: 20px;
-      background: rgba(255,255,255,0.1);
-      backdrop-filter: blur(15px);
-      text-align: center;
-      color: white;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
-      animation: slideIn 0.8s ease forwards;
-    }
-
-    @keyframes slideIn {
-      from { opacity: 0; transform: translateY(-20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    h2 {
-      margin-bottom: 20px;
-      font-size: 28px;
-    }
-
-    input {
-      width: 100%;
-      padding: 12px 15px;
-      margin: 10px 0;
-      border-radius: 10px;
-      border: none;
-      background: rgba(255,255,255,0.25);
-      color: white;
-      font-size: 14px;
-    }
-
-    input::placeholder {
-      color: rgba(255,255,255,0.8);
-    }
-
-    input:focus {
-      outline: none;
-      background: rgba(255,255,255,0.35);
-    }
-
-    button {
-      width: 100%;
-      padding: 12px;
-      margin-top: 12px;
-      border-radius: 10px;
-      border: none;
-      background: linear-gradient(90deg,#00DBDE,#FC00FF);
-      color: white;
-      font-weight: bold;
-      cursor: pointer;
-      transition: transform 0.3s ease;
-    }
-
-    button:hover {
-      transform: scale(1.05);
-    }
-
-    .error {
-      color: #ff6961;
-      margin-top: 12px;
-      min-height: 22px;
-      font-weight: bold;
-    }
-
-    p {
-      margin-top: 16px;
-      font-size: 14px;
-    }
-
-    a {
-      color: #00f7ff;
-      text-decoration: none;
-      font-weight: bold;
-    }
-
-    a:hover {
-      color: #ff5edf;
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Log in · Movie Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
 </head>
+<body class="auth-body">
+  <main class="auth-shell">
 
-<body>
+    <aside class="auth-brand">
+      <div class="brand-logo">🎬 Movie <span>Dashboard</span></div>
+      <div>
+        <h2 class="brand-headline">What's everyone watching this week?</h2>
+        <p class="brand-text">Log in to see the latest trending movies, search in your own language and find where to watch them legally.</p>
+      </div>
+      <ul class="brand-list">
+        <li>Trending movies updated daily</li>
+        <li>Search in 16 languages</li>
+        <li>See where to stream, rent or buy in India</li>
+      </ul>
+    </aside>
 
-  <div class="login-container">
-    <h2>Welcome Back 👋</h2>
+    <section class="auth-card">
+      <h1>Welcome back</h1>
+      <p class="auth-sub">Log in to continue to your dashboard.</p>
 
-    <!-- ❌ NO action, NO OTP -->
-    <form id="loginForm" autocomplete="off">
-      <input type="email" id="email" placeholder="Enter your email" required />
-      <input type="password" id="password" placeholder="Enter your password" required />
+      {% if registered %}
+        <div class="alert alert-success" role="status">Account created successfully. Please log in.</div>
+      {% endif %}
+      <div id="message" class="alert alert-error" role="alert" aria-live="assertive" hidden></div>
 
-      <button type="button" onclick="login()">Login</button>
-    </form>
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="email">Email</label>
+          <div class="input-wrap">
+            <input type="email" id="email" name="email" placeholder="you@example.com"
+                   autocomplete="username" autofocus required />
+          </div>
+          <p class="field-error" role="alert"></p>
+        </div>
 
-    <div id="message" class="error"></div>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-wrap with-toggle">
+            <input type="password" id="password" name="password" placeholder="Enter your password"
+                   autocomplete="current-password" required />
+            <button type="button" class="toggle-pw" data-toggle-password="password"
+                    aria-label="Show password" aria-pressed="false">Show</button>
+          </div>
+          <p class="caps-hint" hidden>⚠ Caps Lock is on</p>
+          <p class="field-error" role="alert"></p>
+        </div>
 
-    <p>
-      Don’t have an account?
-      <a href="{{ url_for('signup') }}">Sign Up</a>
-    </p>
-  </div>
+        <button type="submit" id="loginBtn" class="btn-primary">Log in</button>
+      </form>
 
-  <script>
-    async function login() {
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value.trim();
-      const msg = document.getElementById("message");
+      <p class="auth-switch">New here? <a href="{{ url_for('signup') }}">Create an account</a></p>
+    </section>
+  </main>
 
-      msg.textContent = "";
-
-      if (!email || !password) {
-        msg.textContent = "Please enter email and password.";
-        return;
-      }
-
-      try {
-        const res = await fetch("/login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password })
-        });
-
-        const data = await res.json();
-
-        if (!data.success) {
-          msg.textContent = data.message || "Login failed.";
-        } else {
-          window.location.href = "/";
-        }
-
-      } catch (err) {
-        msg.textContent = "Server error. Try again.";
-        console.error(err);
-      }
-    }
-  </script>
-
+  <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
 </body>
 </html>

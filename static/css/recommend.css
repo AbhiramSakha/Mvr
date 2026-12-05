@@ -1,0 +1,113 @@
+/* Movie detail + recommendation rows. Loaded AFTER dashboard.css. */
+.detail-panel { margin: 0 0 2rem; }
+.detail-panel > p { color: #ddd; text-align: center; padding: 1.5rem 0; }
+
+.detail-hero {
+    position: relative;
+    display: flex;
+    gap: 1.6rem;
+    align-items: flex-start;
+    padding: 1.6rem;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #1b1b1b;
+}
+.detail-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.35;
+    z-index: 0;
+}
+.detail-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(90deg, rgba(18,18,18,0.96) 25%, rgba(18,18,18,0.7) 100%);
+}
+.detail-poster, .detail-info { position: relative; z-index: 2; }
+.detail-poster {
+    flex: 0 0 220px;
+    width: 220px;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: 10px;
+    background: #222;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+}
+.detail-info { flex: 1; min-width: 0; }
+.detail-title {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(1.6rem, 3vw, 2.3rem);
+    line-height: 1.15;
+    margin: 0.6rem 0 0.7rem;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0 0 0.7rem; }
+.chip {
+    padding: 0.28rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    background: rgba(255,255,255,0.12);
+    color: #eee;
+}
+.chip-rating { background: rgba(245,197,24,0.18); color: #f5c518; font-weight: 700; }
+.chip-lang   { background: rgba(3,169,244,0.2);  color: #6fd0ff; }
+.chip-genre  { background: rgba(229,9,20,0.22);  color: #ff8c92; }
+.detail-tagline { margin: 0.2rem 0 0.6rem; color: #bbb; font-style: italic; }
+.detail-overview { margin: 0 0 0.9rem; line-height: 1.6; color: #e4e4e4; }
+.detail-line { margin: 0.2rem 0; font-size: 0.92rem; color: #ccc; }
+.detail-line b { color: #fff; }
+.detail-info .hl-actions { margin-top: 1rem; }
+.detail-info .hl-actions .watch-btn { flex: 0 0 auto; padding: 0.55rem 1.1rem; font-size: 0.9rem; }
+
+/* ---- recommendation rows ---- */
+.rec-section { margin-top: 1.8rem; }
+.rec-section h4 {
+    margin: 0 0 0.8rem;
+    font-size: 1.05rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #ddd;
+    border-left: 4px solid #e50914;
+    padding-left: 0.6rem;
+}
+.rec-empty { color: #999; margin: 0; }
+.rec-row { display: flex; gap: 1rem; overflow-x: auto; padding-bottom: 0.8rem; }
+.rec-row::-webkit-scrollbar { height: 8px; }
+.rec-row::-webkit-scrollbar-thumb { background: #e50914; border-radius: 8px; }
+.rec-card {
+    flex: 0 0 140px;
+    cursor: pointer;
+    border-radius: 10px;
+    transition: transform 0.2s;
+}
+.rec-card:hover, .rec-card:focus-visible { transform: translateY(-4px); }
+.rec-card:focus-visible, .hl-more-card:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.rec-card img {
+    width: 100%;
+    height: 210px;
+    object-fit: cover;
+    border-radius: 8px;
+    background: #222;
+}
+.rec-card p { margin: 0.4rem 0 0; font-size: 0.85rem; line-height: 1.25; color: #eee; }
+.rec-card small { display: block; color: #999; font-size: 0.75rem; margin-top: 0.15rem; }
+.rec-card .rec-shared { color: #ff8c92; }
+.hl-more-card { cursor: pointer; }
+
+.results-heading {
+    margin: 2rem 0 1rem;
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #ccc;
+}
+
+@media (max-width: 700px) {
+    .detail-hero { flex-direction: column; align-items: center; padding: 1.2rem; }
+    .detail-poster { flex-basis: auto; width: 160px; }
+    .detail-info { width: 100%; }
+}

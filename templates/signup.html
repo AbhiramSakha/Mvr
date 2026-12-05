@@ -2,157 +2,94 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Signup</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign up · Movie Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
-  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      height: 100vh;
-      width: 100%;
-      background: url("{{ url_for('static', filename='images/movie2.jpg') }}") center center / cover no-repeat fixed;
-      position: relative;
-      font-family: 'Poppins', sans-serif;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    body::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: rgba(0,0,0,0.6); /* subtle dark overlay to improve readability */
-      z-index: 0;
-    }
-
-    .signup-container {
-      position: relative;
-      z-index: 1;
-      width: 380px;
-      padding: 40px;
-      border-radius: 20px;
-      background: rgba(255, 255, 255, 0.05);
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      animation: fadeInUp 1s ease forwards;
-      opacity: 0;
-      transform: translateY(30px);
-      color: #fff;
-    }
-
-    @keyframes fadeInUp {
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    .signup-container h2 {
-      text-align: center;
-      font-size: 26px;
-      margin-bottom: 25px;
-      font-weight: 600;
-    }
-
-    .input-group {
-      position: relative;
-      margin-bottom: 22px;
-    }
-
-    .input-group i {
-      position: absolute;
-      top: 50%;
-      left: 15px;
-      transform: translateY(-50%);
-      color: rgba(255, 255, 255, 0.8);
-    }
-
-    .input-group input {
-      width: 100%;
-      padding: 14px 14px 14px 45px;
-      border-radius: 10px;
-      border: none;
-      outline: none;
-      font-size: 15px;
-      color: #fff;
-      background: rgba(255, 255, 255, 0.1);
-      transition: 0.3s;
-    }
-
-    .input-group input::placeholder {
-      color: rgba(255,255,255,0.7);
-    }
-
-    .input-group input:focus {
-      background: rgba(255,255,255,0.2);
-      box-shadow: 0 0 10px #00ffe7, 0 0 20px #00ffe7;
-    }
-
-    .signup-container button {
-      width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #00ffe7, #0079ff);
-      color: #000;
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.3s ease;
-    }
-
-    .signup-container button:hover {
-      transform: scale(1.03);
-      box-shadow: 0 8px 20px rgba(0, 255, 231, 0.4);
-    }
-
-    .signup-container p {
-      margin-top: 20px;
-      text-align: center;
-      font-size: 14px;
-      color: #eee;
-    }
-
-    .signup-container a {
-      color: #00ffe7;
-      text-decoration: none;
-      font-weight: bold;
-    }
-
-    .signup-container a:hover {
-      text-decoration: underline;
-    }
-  </style>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
 </head>
-<body>
-  <div class="signup-container">
-    <h2>Create Account 🚀</h2>
-    <form method="POST">
-      <div class="input-group">
-        <i class="fas fa-user"></i>
-        <input type="text" name="username" placeholder="Enter your username" required />
+<body class="auth-body">
+  <main class="auth-shell">
+
+    <aside class="auth-brand">
+      <div class="brand-logo">🎬 Movie <span>Dashboard</span></div>
+      <div>
+        <h2 class="brand-headline">Your movie night starts here.</h2>
+        <p class="brand-text">Create a free account in under a minute and never wonder what to watch next.</p>
       </div>
-      <div class="input-group">
-        <i class="fas fa-envelope"></i>
-        <input type="email" name="email" placeholder="Enter your email" required />
-      </div>
-      <div class="input-group">
-        <i class="fas fa-lock"></i>
-        <input type="password" name="password" placeholder="Enter your password" required />
-      </div>
-      <button type="submit">Sign Up</button>
-    </form>
-    <p>Already have an account? <a href="{{ url_for('login') }}">Login</a></p>
-  </div>
+      <ul class="brand-list">
+        <li>Discover what's trending right now</li>
+        <li>Search by title in your own language</li>
+        <li>Check legal streaming options instantly</li>
+      </ul>
+    </aside>
+
+    <section class="auth-card">
+      <h1>Create your account</h1>
+      <p class="auth-sub">It's free and only takes a minute.</p>
+
+      {% if error %}
+        <div id="message" class="alert alert-error" role="alert">{{ error }}</div>
+      {% else %}
+        <div id="message" class="alert alert-error" role="alert" hidden></div>
+      {% endif %}
+
+      <form id="signupForm" method="POST" novalidate>
+        <div class="field">
+          <label for="username">Username</label>
+          <div class="input-wrap">
+            <input type="text" id="username" name="username" placeholder="Your name"
+                   maxlength="40" autocomplete="username" value="{{ username or '' }}" autofocus required />
+          </div>
+          <p class="field-error" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="email">Email</label>
+          <div class="input-wrap">
+            <input type="email" id="email" name="email" placeholder="you@example.com"
+                   autocomplete="email" value="{{ email or '' }}" required />
+          </div>
+          <p class="field-error" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-wrap with-toggle">
+            <input type="password" id="password" name="password" placeholder="At least 8 characters"
+                   minlength="8" autocomplete="new-password" required />
+            <button type="button" class="toggle-pw" data-toggle-password="password"
+                    aria-label="Show password" aria-pressed="false">Show</button>
+          </div>
+          <div class="meter" id="meter" data-level="0" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          <p class="meter-label" id="meterLabel" aria-live="polite"></p>
+          <ul class="rules">
+            <li data-rule="length">8+ characters</li>
+            <li data-rule="case">Upper &amp; lower case</li>
+            <li data-rule="number">A number</li>
+            <li data-rule="symbol">A symbol</li>
+          </ul>
+          <p class="caps-hint" hidden>⚠ Caps Lock is on</p>
+          <p class="field-error" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="confirm">Confirm password</label>
+          <div class="input-wrap">
+            <input type="password" id="confirm" placeholder="Re-enter your password"
+                   autocomplete="new-password" data-password required />
+          </div>
+          <p class="field-error" role="alert"></p>
+        </div>
+
+        <button type="submit" id="signupBtn" class="btn-primary">Create account</button>
+      </form>
+
+      <p class="auth-switch">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
 </body>
 </html>
