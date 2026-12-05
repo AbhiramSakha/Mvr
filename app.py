@@ -82,7 +82,7 @@ IMG_NAME_RE = re.compile(r"^[\w.-]+$")
 MONGO_URI = _clean_secret(os.getenv("MONGO_URI"))
 if not MONGO_URI:
     raise RuntimeError("MONGO_URI is not set in environment variables")
-MONGO_DB_NAME = _clean_secret(os.getenv("MONGO_DB_NAME")) or "Movie_app"
+MONGO_DB_NAME = _clean_secret(os.getenv("MONGO_DB_NAME")) or "movie_app"
 
 mongo = MongoClient(MONGO_URI, serverSelectionTimeoutMS=5000)
 db = mongo[MONGO_DB_NAME]
